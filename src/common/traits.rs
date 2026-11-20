@@ -1,5 +1,7 @@
 use crate::common::{errors::ParaxisError, structs::Node};
 
+// TODO: Add documentation
+
 pub trait Grid<P, D> {
     fn new(size: &P) -> Result<Self, ParaxisError>
     where

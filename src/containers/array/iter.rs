@@ -1,5 +1,7 @@
 use crate::containers::array::Array;
 
+// TODO: Add documentation
+
 impl<D> IntoIterator for Array<D> {
     type Item = D;
     type IntoIter = std::vec::IntoIter<D>;

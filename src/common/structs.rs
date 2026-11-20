@@ -2,6 +2,8 @@ use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use num_traits::Float;
 
+// TODO: Add documentation
+
 #[derive(Debug, Clone)]
 pub struct NodeData<D> {
     pub inner: Option<D>,

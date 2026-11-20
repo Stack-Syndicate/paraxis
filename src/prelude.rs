@@ -1,2 +1,2 @@
 pub use crate::common::traits::*;
-pub use crate::containers::tree::*;
+pub use crate::containers::{grid::*, tree::*};

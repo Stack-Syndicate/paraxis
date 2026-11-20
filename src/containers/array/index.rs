@@ -1,6 +1,8 @@
 use crate::containers::array::Array;
 use std::ops::{Index, IndexMut};
 
+// TODO: Add documentation
+
 impl<D: Copy> Index<usize> for Array<D> {
     type Output = D;
     fn index(&self, index: usize) -> &Self::Output {

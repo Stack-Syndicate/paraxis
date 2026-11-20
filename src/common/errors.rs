@@ -1,5 +1,7 @@
 use thiserror::Error;
 
+// TODO: Make a better Error type
+
 #[derive(Error, Debug)]
 pub enum ParaxisError {
     #[error("Sizes cannot be negative")]

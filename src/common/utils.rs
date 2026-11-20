@@ -2,6 +2,8 @@ use crate::common::structs::Ray;
 use num_traits::{Float, PrimInt, ToBytes};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+// TODO: Add documentation
+
 pub fn grid_id<T: PrimInt, const N: usize>(size: [T; N], position: [T; N]) -> usize {
     let mut index = T::zero();
     let mut stride = T::one();

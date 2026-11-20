@@ -7,6 +7,8 @@ use crate::common::{
     utils::{intersect_voxel, squared_distance},
 };
 
+// TODO: Add documentation
+
 pub struct KDTree<P, D> {
     data: Vec<Node<P, D>>,
     insertions: usize,

@@ -8,6 +8,8 @@ use itertools::Itertools;
 use num_traits::{Float, PrimInt, ToBytes};
 use std::{collections::HashMap, fmt::Debug, hash::Hash, iter::successors};
 
+// TODO: Add documentation
+
 pub struct ContinuousGrid<P, D> {
     data: HashMap<u64, Node<P, D>>,
     size: P,

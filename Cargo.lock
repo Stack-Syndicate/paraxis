@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "paraxis"
-version = "0.10.9"
+version = "0.10.10"
 dependencies = [
  "criterion",
  "itertools 0.15.0",

@@ -2,6 +2,8 @@ use crate::containers::array::{Array, asserts::assert_array_shapes_eq};
 use num_traits::Num;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 
+// TODO: Add documentation
+
 impl<D: Num + Copy> Add for Array<D> {
     type Output = Array<D>;
     fn add(self, rhs: Self) -> Self::Output {
