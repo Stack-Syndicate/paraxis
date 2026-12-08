@@ -1,8 +1,10 @@
-use crate::geometry::Mesh;
-use crate::{common::traits::Grid, containers::array::Array};
+use crate::{
+    common::{errors::ParaxisError, traits::Grid},
+    containers::{array::Array, grid::DenseGrid},
+    geometry::{Direction3D, Mesh},
+};
+use rand::{RngExt, rng};
 use std::collections::HashMap;
-
-use crate::{common::errors::ParaxisError, containers::grid::DenseGrid, geometry::Direction3D};
 
 pub struct CubedSphere {
     planes: HashMap<Direction3D, DenseGrid<[usize; 2], f32>>,
@@ -30,6 +32,18 @@ impl CubedSphere {
             planes,
             subdivisions,
         })
+    }
+    pub fn randomise(&mut self, magnitude: f32) -> Result<(), ParaxisError> {
+        let mut rng = rng();
+        for direction in Direction3D::collect() {
+            let plane = self.planes.get_mut(&direction).unwrap();
+            for y in 0..self.subdivisions {
+                for x in 0..self.subdivisions {
+                    plane.insert(rng.random::<f32>() * magnitude, &[x, y])?;
+                }
+            }
+        }
+        Ok(())
     }
     pub fn to_mesh(&self) -> Result<Mesh, ParaxisError> {
         let n = self.subdivisions;

@@ -2,7 +2,7 @@ use criterion::{Criterion, criterion_group, criterion_main};
 use paraxis::prelude::*;
 use rand::RngExt;
 
-fn kd_tree(c: &mut Criterion) {
+fn bench_kd_tree(c: &mut Criterion) {
     let mut rng = rand::rng();
     let mut points = Vec::new();
     for _ in 0..1_000_000 {
@@ -23,7 +23,7 @@ fn kd_tree(c: &mut Criterion) {
     });
 }
 
-fn bi_hierarchy(c: &mut Criterion) {
+fn bench_bi_hierarchy(c: &mut Criterion) {
     let mut rng = rand::rng();
     let mut points = Vec::new();
     for _ in 0..1_000_000 {
@@ -44,5 +44,5 @@ fn bi_hierarchy(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, kd_tree, bi_hierarchy);
+criterion_group!(benches, bench_kd_tree, bench_bi_hierarchy);
 criterion_main!(benches);
