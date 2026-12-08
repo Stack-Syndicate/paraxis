@@ -10,4 +10,6 @@ pub enum ParaxisError {
     OutOfBounds,
     #[error("Uninitialised node")]
     UnintNode,
+    #[error("Invalid subdivision count")]
+    InvalidSubdivisions,
 }

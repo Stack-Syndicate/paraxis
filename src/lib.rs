@@ -5,4 +5,5 @@
 pub mod algorithms;
 pub mod common;
 pub mod containers;
+pub mod geometry;
 pub mod prelude;

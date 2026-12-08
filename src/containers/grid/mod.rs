@@ -10,6 +10,7 @@ use std::{collections::HashMap, fmt::Debug, hash::Hash, iter::successors};
 
 // TODO: Add documentation
 
+#[derive(Debug, Clone)]
 pub struct ContinuousGrid<P, D> {
     data: HashMap<u64, Node<P, D>>,
     size: P,
@@ -77,6 +78,7 @@ impl<T: Float + ToBytes, D: Clone, const N: usize> Grid<[T; N], D> for Continuou
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct DenseGrid<P, D> {
     data: Vec<Node<P, D>>,
     size: P,
@@ -153,6 +155,7 @@ impl<T: PrimInt + Debug, D: Clone, const N: usize> Grid<[T; N], D> for DenseGrid
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct SparseGrid<P, D> {
     data: HashMap<P, Node<P, D>>,
     size: P,
