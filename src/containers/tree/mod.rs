@@ -13,7 +13,9 @@ pub struct KDTree<P, D> {
     data: Vec<Node<P, D>>,
     insertions: usize,
 }
-impl<T: Float + TotalOrder, D: Clone, const N: usize> Tree<[T; N], D> for KDTree<[T; N], D> {
+impl<T: Float + TotalOrder, D: Clone, const N: usize> Tree<Node<[T; N], D>, [T; N], D>
+    for KDTree<[T; N], D>
+{
     fn new(mut raw_data: Vec<([T; N], D)>) -> Self {
         let data_len = raw_data.len();
         if data_len == 0 {
@@ -198,8 +200,9 @@ pub struct BIHierarchy<P, D> {
     pub data: Vec<Node<P, D>>,
     insertions: usize,
 }
-
-impl<T: Float + TotalOrder, D: Clone, const N: usize> Tree<[T; N], D> for BIHierarchy<[T; N], D> {
+impl<T: Float + TotalOrder, D: Clone, const N: usize> Tree<Node<[T; N], D>, [T; N], D>
+    for BIHierarchy<[T; N], D>
+{
     fn new(mut raw_data: Vec<([T; N], D)>) -> Self {
         let data_len = raw_data.len();
         if data_len == 0 {
@@ -478,7 +481,6 @@ impl<T: Float + TotalOrder, D: Clone, const N: usize> Tree<[T; N], D> for BIHier
         Ok(out)
     }
 }
-
 impl<T: Float, const N: usize, D> BIHierarchy<[T; N], D> {
     pub fn trace_ray(
         &self,

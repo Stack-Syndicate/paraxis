@@ -32,6 +32,16 @@ impl Direction3D {
             Direction3D::BACKWARD,
         ]
     }
+    pub fn key(&self, x: usize, y: usize, n: usize) -> [usize; 3] {
+        match self {
+            Direction3D::UP => [x, n, n - y],
+            Direction3D::DOWN => [x, 0, y],
+            Direction3D::LEFT => [0, n - y, x],
+            Direction3D::RIGHT => [n, n - y, n - x],
+            Direction3D::FORWARD => [x, n - y, n],
+            Direction3D::BACKWARD => [n - x, n - y, 0],
+        }
+    }
 }
 
 pub struct PointCloud {

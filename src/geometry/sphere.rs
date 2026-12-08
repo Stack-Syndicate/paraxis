@@ -6,6 +6,11 @@ use crate::{
 use rand::{RngExt, rng};
 use std::collections::HashMap;
 
+pub struct CubedSphereCell {
+    pub face_direction: Direction3D,
+    pub coordinates: [usize; 2],
+}
+
 pub struct CubedSphere {
     planes: HashMap<Direction3D, DenseGrid<[usize; 2], f32>>,
     subdivisions: usize,
@@ -22,16 +27,51 @@ impl CubedSphere {
                 plane.insert(0.0, &[x, y])?;
             }
         }
-        planes.insert(Direction3D::UP, plane.clone());
-        planes.insert(Direction3D::DOWN, plane.clone());
-        planes.insert(Direction3D::LEFT, plane.clone());
-        planes.insert(Direction3D::RIGHT, plane.clone());
-        planes.insert(Direction3D::FORWARD, plane.clone());
-        planes.insert(Direction3D::BACKWARD, plane);
+        for direction in Direction3D::collect() {
+            planes.insert(direction, plane.clone());
+        }
         Ok(Self {
             planes,
             subdivisions,
         })
+    }
+    pub fn cell_vertices(&self, cell: CubedSphereCell) -> Result<[[usize; 3]; 4], ParaxisError> {
+        let m = self.subdivisions - 1;
+        let direction = cell.face_direction;
+        let [x, y] = cell.coordinates;
+        if x >= m || y >= m {
+            return Err(ParaxisError::OutOfBounds);
+        }
+        Ok([
+            direction.key(x, y, m),
+            direction.key(x + 1, y, m),
+            direction.key(x + 1, y + 1, m),
+            direction.key(x, y + 1, m),
+        ])
+    }
+    pub fn cell_center(&self, cell: CubedSphereCell) -> Result<Array<f32>, ParaxisError> {
+        let vertices = self.cell_vertices(cell)?;
+        let mut center = Array::from_slice(&[0.0; 3]);
+        for vertex in vertices {
+            center =
+                center + Array::from_slice(&[vertex[0] as f32, vertex[1] as f32, vertex[2] as f32]);
+        }
+        Ok(center / 4.0)
+    }
+    pub fn cells(&self) -> Vec<CubedSphereCell> {
+        let mut cells = Vec::new();
+        let m = self.subdivisions - 1;
+        for direction in Direction3D::collect() {
+            for y in 0..m {
+                for x in 0..m {
+                    cells.push(CubedSphereCell {
+                        face_direction: direction,
+                        coordinates: [x, y],
+                    });
+                }
+            }
+        }
+        cells
     }
     pub fn randomise(&mut self, magnitude: f32) -> Result<(), ParaxisError> {
         let mut rng = rng();
@@ -55,14 +95,7 @@ impl CubedSphere {
             for y in 0..n {
                 for x in 0..n {
                     let height = face.get(&[x, y])?.read().inner.unwrap_or(0.0);
-                    let key = match direction {
-                        Direction3D::UP => [x, n - 1, n - 1 - y],
-                        Direction3D::DOWN => [x, 0, y],
-                        Direction3D::LEFT => [0, n - 1 - y, x],
-                        Direction3D::RIGHT => [n - 1, n - 1 - y, n - 1 - x],
-                        Direction3D::FORWARD => [x, n - 1 - y, n - 1],
-                        Direction3D::BACKWARD => [n - 1 - x, n - 1 - y, 0],
-                    };
+                    let key = direction.key(x, y, m);
                     let entry = heights.entry(key).or_insert((0.0, 0));
                     entry.0 += height;
                     entry.1 += 1;
@@ -74,9 +107,9 @@ impl CubedSphere {
         for (key, (height, count)) in heights {
             let height = height / count as f32;
             let cube_point = Array::from_slice(&[
-                key[0] as f32 / (n - 1) as f32 - 0.5,
-                key[1] as f32 / (n - 1) as f32 - 0.5,
-                key[2] as f32 / (n - 1) as f32 - 0.5,
+                key[0] as f32 / m as f32 - 0.5,
+                key[1] as f32 / m as f32 - 0.5,
+                key[2] as f32 / m as f32 - 0.5,
             ]);
             let length = cube_point.norm();
             let radius = 1.0 + height;
@@ -88,18 +121,10 @@ impl CubedSphere {
         for direction in directions {
             for y in 0..m {
                 for x in 0..m {
-                    let key = |x, y| match direction {
-                        Direction3D::UP => [x, m, m - y],
-                        Direction3D::DOWN => [x, 0, y],
-                        Direction3D::LEFT => [0, m - y, x],
-                        Direction3D::RIGHT => [m, m - y, m - x],
-                        Direction3D::FORWARD => [x, m - y, m],
-                        Direction3D::BACKWARD => [m - x, m - y, 0],
-                    };
-                    let a = point_indices[&key(x, y)];
-                    let b = point_indices[&key(x + 1, y)];
-                    let c = point_indices[&key(x + 1, y + 1)];
-                    let d = point_indices[&key(x, y + 1)];
+                    let a = point_indices[&direction.key(x, y, m)];
+                    let b = point_indices[&direction.key(x + 1, y, m)];
+                    let c = point_indices[&direction.key(x + 1, y + 1, m)];
+                    let d = point_indices[&direction.key(x, y + 1, m)];
                     match direction {
                         Direction3D::UP | Direction3D::DOWN => {
                             triangles.push([a, b, c]);

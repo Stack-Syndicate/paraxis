@@ -13,13 +13,9 @@ pub trait Grid<P, D> {
     fn in_grid_bounds(&self, position: &P) -> bool;
 }
 
-pub trait Tree<P, D> {
+pub trait Tree<N, P, D> {
     fn new(raw_data: Vec<(P, D)>) -> Self;
     fn add(&mut self, position: &P, data: D);
     fn rebalance(&mut self);
-    fn k_nearest_neighbours(
-        &self,
-        position: &P,
-        k: usize,
-    ) -> Result<Vec<&Node<P, D>>, ParaxisError>;
+    fn k_nearest_neighbours(&self, position: &P, k: usize) -> Result<Vec<&N>, ParaxisError>;
 }
