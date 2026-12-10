@@ -82,6 +82,9 @@ impl<D> Array<D> {
     pub fn to_vec(self) -> Vec<D> {
         self.data
     }
+    pub fn to_slice(&self) -> &[D] {
+        self.data.as_slice()
+    }
 }
 impl<D: Copy> Array<D> {
     /// Copies the block `[row_start, row_end) x [col_start, col_end)` into a new matrix
@@ -175,6 +178,7 @@ impl<D: Copy> Array<D> {
             strides: vec![1],
         }
     }
+
     /// Creates an array of the given shape by copying `data`
     ///
     /// Panics if the product of `shape` does not equal `data.len()`

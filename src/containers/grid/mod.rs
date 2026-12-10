@@ -1,12 +1,18 @@
 use crate::common::{
     errors::ParaxisError,
-    structs::Node,
+    structs::{Node, NodeData},
     traits::Grid,
     utils::{grid_id, position_key},
 };
 use itertools::Itertools;
 use num_traits::{Float, PrimInt, ToBytes};
-use std::{collections::HashMap, fmt::Debug, hash::Hash, iter::successors};
+use std::{
+    collections::HashMap,
+    fmt::Debug,
+    hash::Hash,
+    iter::successors,
+    sync::{RwLockReadGuard, RwLockWriteGuard},
+};
 
 // TODO: Add documentation
 
@@ -69,6 +75,14 @@ impl<T: Float + ToBytes, D: Clone, const N: usize> Grid<[T; N], D> for Continuou
             Some(node) => Ok(node),
             None => Err(ParaxisError::UnintNode),
         }
+    }
+    fn read(&self, position: &[T; N]) -> Result<RwLockReadGuard<'_, NodeData<D>>, ParaxisError> {
+        let node = self.get(position)?;
+        Ok(node.read())
+    }
+    fn write(&self, position: &[T; N]) -> Result<RwLockWriteGuard<'_, NodeData<D>>, ParaxisError> {
+        let node = self.get(position)?;
+        Ok(node.write())
     }
     fn in_grid_bounds(&self, position: &[T; N]) -> bool {
         position
@@ -147,6 +161,14 @@ impl<T: PrimInt + Debug, D: Clone, const N: usize> Grid<[T; N], D> for DenseGrid
             Some(node) => Ok(node),
         }
     }
+    fn read(&self, position: &[T; N]) -> Result<RwLockReadGuard<'_, NodeData<D>>, ParaxisError> {
+        let node = self.get(position)?;
+        Ok(node.read())
+    }
+    fn write(&self, position: &[T; N]) -> Result<RwLockWriteGuard<'_, NodeData<D>>, ParaxisError> {
+        let node = self.get(position)?;
+        Ok(node.write())
+    }
     fn in_grid_bounds(&self, position: &[T; N]) -> bool {
         self.size
             .iter()
@@ -208,6 +230,14 @@ impl<T: PrimInt + Hash, D: Clone, const N: usize> Grid<[T; N], D> for SparseGrid
             None => Err(ParaxisError::UnintNode),
             Some(node) => Ok(node),
         }
+    }
+    fn read(&self, position: &[T; N]) -> Result<RwLockReadGuard<'_, NodeData<D>>, ParaxisError> {
+        let node = self.get(position)?;
+        Ok(node.read())
+    }
+    fn write(&self, position: &[T; N]) -> Result<RwLockWriteGuard<'_, NodeData<D>>, ParaxisError> {
+        let node = self.get(position)?;
+        Ok(node.write())
     }
     fn in_grid_bounds(&self, position: &[T; N]) -> bool {
         self.size

@@ -1,12 +1,26 @@
-use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::{
+    ops::{Deref, DerefMut},
+    sync::{RwLock, RwLockReadGuard, RwLockWriteGuard},
+};
 
 use num_traits::Float;
 
 // TODO: Add documentation
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct NodeData<D> {
     pub inner: Option<D>,
+}
+impl<D> Deref for NodeData<D> {
+    type Target = Option<D>;
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+impl<D> DerefMut for NodeData<D> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.inner
+    }
 }
 
 #[derive(Debug)]
