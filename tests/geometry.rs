@@ -43,9 +43,9 @@ fn direction_keys_are_correct() {
         (Direction3D::UP, [2, 4, 3]),
         (Direction3D::DOWN, [2, 0, 1]),
         (Direction3D::LEFT, [0, 3, 2]),
-        (Direction3D::RIGHT, [4, 3, 1]),
+        (Direction3D::RIGHT, [4, 3, 2]),
         (Direction3D::FORWARD, [2, 3, 4]),
-        (Direction3D::BACKWARD, [1, 3, 0]),
+        (Direction3D::BACKWARD, [2, 3, 0]),
     ];
 
     for (direction, expected) in cases {
