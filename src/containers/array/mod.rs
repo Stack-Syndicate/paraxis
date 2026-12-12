@@ -5,7 +5,7 @@ mod index;
 mod iter;
 mod ops;
 use num_complex::ComplexFloat;
-use num_traits::{Float, Num, NumCast, One, Zero};
+use num_traits::{Float, Num, NumCast, One, Pow, Zero};
 use std::fmt::Debug;
 
 /// Stores the result of [`Array::eigen`]
@@ -58,6 +58,7 @@ pub struct SvdResult<D: ComplexFloat> {
     /// Tracks the number of sweeps that [`Array::svd`] performed
     pub iterations: usize,
 }
+
 /// N-dimensional array of `D`, stored in row-major order with explicit strides
 #[derive(Debug, Clone)]
 pub struct Array<D> {
@@ -66,6 +67,15 @@ pub struct Array<D> {
     strides: Vec<usize>,
 }
 impl<D> Array<D> {
+    /// Creates a 1D array from `data`
+    pub fn from_vec(data: Vec<D>) -> Self {
+        let data_length = data.len();
+        Self {
+            data,
+            shape: vec![data_length],
+            strides: vec![1],
+        }
+    }
     /// Returns the size of each dimension
     pub fn shape(&self) -> &[usize] {
         &self.shape
@@ -87,6 +97,13 @@ impl<D> Array<D> {
     }
 }
 impl<D: Copy> Array<D> {
+    pub fn pow<E: Copy>(&self, exponent: E) -> Array<<D as Pow<E>>::Output>
+    where
+        D: Pow<E>,
+    {
+        let data = self.data.iter().map(|x| x.pow(exponent)).collect();
+        Array::from_vec(data)
+    }
     /// Copies the block `[row_start, row_end) x [col_start, col_end)` into a new matrix
     ///
     /// Panics if the array is not 2D or the range is out of bounds
@@ -166,15 +183,6 @@ impl<D: Copy> Array<D> {
         Self {
             data: data.to_vec(),
             shape: vec![data.len()],
-            strides: vec![1],
-        }
-    }
-    /// Creates a 1D array from `data`
-    pub fn from_vec(data: Vec<D>) -> Self {
-        let data_length = data.len();
-        Self {
-            data,
-            shape: vec![data_length],
             strides: vec![1],
         }
     }
@@ -541,6 +549,7 @@ where
         assert!(norm > D::Real::zero(), "Array norm is zero.");
         self / Self::scalar(norm)
     }
+
     /// Returns the mean of all elements
     pub fn mean(&self) -> D {
         // FIXME: Add some assertions/early exits
@@ -1440,7 +1449,6 @@ where
         }
     }
 }
-
 impl<D> Array<D>
 where
     D: ComplexFloat + NumCast + PartialOrd,
@@ -1459,5 +1467,18 @@ where
         } else {
             sorted[n / 2]
         }
+    }
+}
+impl<D> Array<D>
+where
+    D: ComplexFloat + NumCast + PartialOrd + Float,
+    D::Real: Float,
+{
+    pub fn floor(&self) -> Array<D> {
+        let mut result = self.clone();
+        for x in &mut result.data {
+            *x = x.floor();
+        }
+        result
     }
 }

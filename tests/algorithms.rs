@@ -1,4 +1,4 @@
-use paraxis::algorithms::{midpoint_rule, newton_raphson, trapezoidal_rule};
+use paraxis::algorithms::roots::{midpoint_rule, newton_raphson, trapezoidal_rule};
 
 #[test]
 fn basic_newton_raphson() {
