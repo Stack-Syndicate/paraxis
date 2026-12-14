@@ -10,7 +10,16 @@ fn bench_perlin(c: &mut Criterion) {
 fn bench_plexwave(c: &mut Criterion) {
     let pw = Plexwave::new();
     c.bench_function("noise/plexwave", |b| {
-        b.iter(|| pw.sample([0.0; 2], |p| Perlin::sample(p, 32, 1.0).1, 32, 2.0, 1.0));
+        b.iter(|| {
+            pw.sample(
+                [0.0; 2],
+                |p| Perlin::sample(p, 32, 1.0).1,
+                32,
+                2.0,
+                1.0,
+                0.8,
+            )
+        });
     });
 }
 

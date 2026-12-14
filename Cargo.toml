@@ -2,11 +2,11 @@
 name = "paraxis"
 authors = ["Glenn Wallace glennw-coding@proton.me"]
 description = "A simple to use spatial datastructure crate."
-version = "0.12.2"
+version = "0.12.3"
 edition = "2024"
 keywords = ["linear-algebra", "maths", "numpy"]
 categories = ["mathematics"]
-license = "Apache-2.0"
+license = "MIT"
 repository = "https://codeberg.org/Stack-Syndicate/paraxis"
 
 [[bench]]
@@ -35,5 +35,4 @@ rapidhash = "4.5.1"
 
 [dev-dependencies]
 criterion = { version = "0.8.2", features = ["html_reports"] }
-plotters = "0.3.7"
 image = "0.25.10"
