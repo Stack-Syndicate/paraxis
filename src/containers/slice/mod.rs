@@ -11,7 +11,6 @@ pub trait Slice {
     fn hypercube_corners<const N: usize>(origin: [f32; N]) -> Vec<[f32; N]>;
     fn zip_map<const N: usize>(a: [f32; N], b: [f32; N], f: impl Fn(f32, f32) -> f32) -> [f32; N];
 }
-
 impl<D: Num + Copy + Sum> Slice for [D] {
     type Item = D;
     fn dot(&self, other: &[D]) -> D {

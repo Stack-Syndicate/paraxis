@@ -26,4 +26,5 @@ target
 /target
 flamegraph.svg
 
-perlin.png
+*.png
+
