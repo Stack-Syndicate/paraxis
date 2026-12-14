@@ -187,8 +187,8 @@ impl Plexwave {
         let hash_secrets = RapidSecrets::seed(seed);
         let reach = 1.5 + spacing * 0.5 * 2.0f32.sqrt();
         let reach_squared = reach * reach;
-        let cells = (-3..=4)
-            .flat_map(|i| (-3..=4).map(move |j| (i, j)))
+        let cells = (-2..=2)
+            .flat_map(|i| (-2..=2).map(move |j| (i, j)))
             .filter_map(|(i, j)| {
                 let vertex = [cell[0] + i, cell[1] + j];
                 let lattice_site = [
