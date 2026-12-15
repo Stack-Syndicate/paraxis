@@ -498,6 +498,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "glam"
+version = "0.34.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "627003914c6057c9c8f0832ee4f870b5a4f599d0cfa83f4072675114860cd0ff"
+
+[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -831,9 +837,10 @@ dependencies = [
 
 [[package]]
 name = "paraxis"
-version = "0.12.3"
+version = "0.12.4"
 dependencies = [
  "criterion",
+ "glam",
  "image",
  "itertools 0.15.0",
  "num-complex",

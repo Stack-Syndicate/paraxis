@@ -2,7 +2,7 @@
 name = "paraxis"
 authors = ["Glenn Wallace glennw-coding@proton.me"]
 description = "A simple to use spatial datastructure crate."
-version = "0.12.3"
+version = "0.12.4"
 edition = "2024"
 keywords = ["linear-algebra", "maths", "numpy"]
 categories = ["mathematics"]
@@ -32,6 +32,7 @@ num-traits = "0.2.19"
 thiserror = "2.0.19"
 rand = "0.10.2"
 rapidhash = "4.5.1"
+glam = "0.34.3"
 
 [dev-dependencies]
 criterion = { version = "0.8.2", features = ["html_reports"] }

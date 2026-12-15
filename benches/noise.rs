@@ -1,25 +1,18 @@
 use criterion::{Criterion, criterion_group, criterion_main};
 use paraxis::algorithms::noise::{Perlin, Plexwave};
+use paraxis::containers::vector::*;
 
 fn bench_perlin(c: &mut Criterion) {
     c.bench_function("noise/perlin_2d", |b| {
-        b.iter(|| Perlin::sample([0.0; 2], 32, 2.0));
+        b.iter(|| Perlin::sample_2d([0.0; 2].into(), 32, 2.0));
     });
 }
 
 fn bench_plexwave(c: &mut Criterion) {
-    let pw = Plexwave::new();
     c.bench_function("noise/plexwave", |b| {
         b.iter(|| {
-            pw.sample(
-                [0.0; 2],
-                |p| Perlin::sample(p, 32, 1.0).1,
-                32,
-                2.0,
-                1.0,
-                0.8,
-            )
-        });
+            Plexwave::sample_simple(Vec2::new(0.0, 0.0), Vec2::new(0.0, 0.0), 32, 2.0, 1.0, 0.5)
+        })
     });
 }
 
