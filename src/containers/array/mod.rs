@@ -4,6 +4,7 @@ mod asserts;
 mod index;
 mod iter;
 mod ops;
+
 use num_complex::ComplexFloat;
 use num_traits::{Float, Num, NumCast, One, Pow, Zero};
 use std::fmt::Debug;

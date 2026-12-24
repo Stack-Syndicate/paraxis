@@ -4,7 +4,7 @@ use paraxis::containers::vector::*;
 
 fn bench_perlin(c: &mut Criterion) {
     c.bench_function("noise/perlin_2d", |b| {
-        b.iter(|| Perlin::sample_2d([0.0; 2].into(), 32, 2.0));
+        b.iter(|| Perlin::sample_2d(Vec2::new(0.0, 0.0), 32, 2.0));
     });
 }
 

@@ -247,7 +247,7 @@ impl Plexwave {
         } else {
             Vec2::ZERO
         };
-        let side_direction = Vec2::new(-direction.y, direction.x) * (frequency * TAU);
+        let side_direction = Vec2::new(-direction[1], direction[0]) * (frequency * TAU);
         let (value, gradient, _) = Self::sample(
             position,
             |_| direction,
@@ -271,11 +271,13 @@ impl Plexwave {
         let support = 2.0 * spacing;
         let support_squared = support * support;
         let lattice_position = Vec2::new(
-            (position.x - position.y / sqrt_3) / spacing,
-            position.y * 2.0 / (sqrt_3 * spacing),
+            (position[0] - position[1] / sqrt_3) / spacing,
+            position[1] * 2.0 / (sqrt_3 * spacing),
         );
-        let cell = lattice_position.as_ivec2().as_vec2().as_ivec2();
-        let cell = cell.to_array();
+        let cell = lattice_position
+            .floor()
+            .to_array()
+            .map(|coordinate| coordinate as i32);
         let hash_secrets = RapidSecrets::seed(seed);
         let reach = support + spacing / sqrt_3;
         let range = (2.0 * reach / (sqrt_3 * spacing)).ceil() as i32 + 2;
@@ -318,7 +320,7 @@ impl Plexwave {
                         continue;
                     }
                     let r = (distance_squared / support_squared).sqrt();
-                    let t = 1.0 - r;
+                    let t: f32 = 1.0 - r;
                     let weight = t.powi(4) * (4.0 * r + 1.0);
                     if weight <= 0.0 {
                         continue;
@@ -330,7 +332,7 @@ impl Plexwave {
                         continue;
                     }
                     let direction = direction.normalize();
-                    let side_direction = Vec2::new(-direction.y, direction.x) * tau_frequency;
+                    let side_direction = Vec2::new(-direction[1], direction[0]) * tau_frequency;
                     let phase = displacement.dot(side_direction) + offset * TAU;
                     let (sin_phase, cos_phase) = phase.sin_cos();
                     let phase_vector = Vec2::new(cos_phase, sin_phase);
@@ -442,7 +444,7 @@ impl Erosion {
         base_frequency: f32,
     ) -> ErosionResult {
         let (height, gradient) = base_terrain(position, seed, base_frequency);
-        let input_height_slope = Vec3::new(height, gradient.x, gradient.y);
+        let input_height_slope = Vec3::new(height, gradient[0], gradient[1]);
         let mut height_slope = input_height_slope;
         let mut fade_target = self.fade_target_base;
         let mut strength = self.strength * self.scale;
@@ -482,26 +484,26 @@ impl Erosion {
                 self.normalization,
             );
             let p_zw = side_direction * -frequency;
-            let sloping = cos_sin.y.abs();
-            let sign = cos_sin.y.signum();
+            let sloping = cos_sin[1].abs();
+            let sign = cos_sin[1].signum();
             gully_slope += p_zw * (sign * strength * self.gully_weight);
-            let gully_gradient = p_zw * cos_sin.y;
-            let gullies = Vec3::new(cos_sin.x, gully_gradient.x, gully_gradient.y);
+            let gully_gradient = p_zw * cos_sin[1];
+            let gullies = Vec3::new(cos_sin[0], gully_gradient[0], gully_gradient[1]);
             let faded_gully_gradient = Vec2::new(
-                gullies.y * self.gully_weight * combi_mask,
-                gullies.z * self.gully_weight * combi_mask,
+                gullies[1] * self.gully_weight * combi_mask,
+                gullies[2] * self.gully_weight * combi_mask,
             );
             let faded_gullies = Vec3::new(
-                fade_target + (gullies.x * self.gully_weight - fade_target) * combi_mask,
-                faded_gully_gradient.x,
-                faded_gully_gradient.y,
+                fade_target + (gullies[0] * self.gully_weight - fade_target) * combi_mask,
+                faded_gully_gradient[0],
+                faded_gully_gradient[1],
             );
             height_slope += faded_gullies * strength;
             magnitude += strength;
-            fade_target = faded_gullies.x;
+            fade_target = faded_gullies[0];
             debug = fade_target;
             let rounding_for_octave = (self.rounding[1]
-                + (self.rounding[0] - self.rounding[1]) * (cos_sin.x + 0.5).clamp(0.0, 1.0)
+                + (self.rounding[0] - self.rounding[1]) * (cos_sin[0] + 0.5).clamp(0.0, 1.0)
                 - rounding_mult)
                 .max(0.0);
             let octave_smooth =
@@ -509,7 +511,7 @@ impl Erosion {
             let new_mask = quadratic_ease_out(octave_smooth);
             let inverse_mask = 1.0 - (1.0 - combi_mask.clamp(0.0, 1.0)).powf(self.detail);
             combi_mask = inverse_mask * new_mask;
-            ridge_map_fade_target += (gullies.x - ridge_map_fade_target) * ridge_map_combi_mask;
+            ridge_map_fade_target += (gullies[0] - ridge_map_fade_target) * ridge_map_combi_mask;
             let ridge_t = (sloping * self.onset[3]).clamp(0.0, 1.0);
             let new_ridge_map_mask = quadratic_ease_out(ridge_t);
             ridge_map_combi_mask *= new_ridge_map_mask;
@@ -521,7 +523,7 @@ impl Erosion {
         let ridge_map = ridge_map_fade_target * (1.0 - ridge_map_combi_mask);
         let delta = height_slope - input_height_slope;
         ErosionResult {
-            height: height_slope.x,
+            height: height_slope[0],
             delta,
             magnitude,
             ridge_map,

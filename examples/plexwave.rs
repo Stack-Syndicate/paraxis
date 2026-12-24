@@ -11,11 +11,11 @@ fn gray(value: f32) -> Luma<u8> {
 }
 
 fn radial_height(p: Vec2) -> f32 {
-    1.0 - (p - Vec2::splat(0.5)).length() / 0.5
+    1.0 - (p - Vec2::new(0.5, 0.5)).length() / 0.5
 }
 
 fn radial_gradient(p: Vec2) -> Vec2 {
-    let displacement = p - Vec2::splat(0.5);
+    let displacement = p - Vec2::new(0.5, 0.5);
     let r = displacement.length();
     if r < 1e-6 {
         Vec2::ZERO
@@ -34,7 +34,7 @@ fn main() {
                 ((SIZE - 1 - y) as f32 + 0.5) / SIZE as f32,
             );
             let value = Plexwave::sample(position, radial_gradient, SEED, FREQUENCY, 0.25, 1.0).0;
-            plex_image.put_pixel(x, y, gray(value.x * 0.5 + 0.5));
+            plex_image.put_pixel(x, y, gray(value[0] * 0.5 + 0.5));
             light_image.put_pixel(x, y, gray(radial_height(position)));
         }
     }
